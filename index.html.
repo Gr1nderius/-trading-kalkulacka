@@ -1,0 +1,107 @@
+
+
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Trading kalkulačka</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#0b1020;color:white;font-family:Arial,sans-serif}
+main{max-width:500px;margin:auto}
+.panel{background:#151d30;padding:18px;border-radius:16px;margin-bottom:14px}
+label{display:block;color:#aab5ca;margin:12px 0 5px;font-size:13px}
+input{width:100%;padding:13px;background:#0d1527;color:white;border:1px solid #394761;border-radius:9px;font-size:17px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{padding:13px;border:0;border-radius:9px;font-weight:bold}
+.tabs{display:flex;gap:10px}
+.tabs button{flex:1;background:#394761;color:white}
+.tabs button.active{background:#2563eb}
+.calc{width:100%;margin-top:16px;background:#22c55e;font-size:17px}
+.result{font-size:30px;color:#86efac;font-weight:bold}
+.metric{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #29344d;gap:10px}
+small{color:#fbbf24;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+<div class="panel">
+<h2>📈 Trading kalkulačka</h2>
+<p>Výpočet pozice pro USDJPY – Fintokei / MT4</p>
+
+<div class="tabs">
+<button id="long" class="active" onclick="side='long';toggle()">LONG</button>
+<button id="short" onclick="side='short';toggle()">SHORT</button>
+</div>
+<div class="row">
+<div><label>Vstup</label><input id="entry" type="number" step="any" value="160.400"></div>
+<div><label>Stop loss</label><input id="sl" type="number" step="any" value="160.200"></div>
+</div>
+<div class="row">
+<div><label>Take profit</label><input id="tp" type="number" step="any" value="161.000"></div>
+<div><label>Riziko v USD</label><input id="risk" type="number" value="50"></div>
+</div>
+<label>Aktuální kurz USDJPY</label>
+<input id="rate" type="number" step="any" value="161.196">
+<button class="calc" onclick="calculate()">VYPOČÍTAT POZICI</button>
+</div>
+<div class="panel">
+<div>Doporučený objem</div>
+<div class="result" id="lots">0.40 lotu</div>
+<div class="metric"><span>Vzdálenost SL</span><b id="sd">—</b></div>
+<div class="metric"><span>Vzdálenost TP</span><b id="td">—</b></div>
+<div class="metric"><span>Skutečné riziko</span><b id="ar">—</b></div>
+<div class="metric"><span>Hrubý zisk</span><b id="pr">—</b></div>
+<div class="metric"><span>RRR</span><b id="rr">—</b></div>
+<div class="metric"><span>Zbývá z limitu 200 $</span><b id="rem">—</b></div>
+<p><small>Orientační výpočet. Nezahrnuje spread, komise, swap ani skluz. Objem se zaokrouhluje dolů po 0,01 lotu.</small></p>
+</div>
+</main>
+
+<script>
+let side='long';
+
+function toggle(){
+ document.getElementById('long').classList.toggle('active',side==='long');
+ document.getElementById('short').classList.toggle('active',side==='short');
+}
+
+function calculate(){
+ let e=+document.getElementById('entry').value;
+ let s=+document.getElementById('sl').value;
+ let t=+document.getElementById('tp').value;
+ let r=+document.getElementById('risk').value;
+ let rate=+document.getElementById('rate').value;
+
+ if(!e||!s||!t||!r||!rate){
+  alert('Zkontroluj hodnoty');
+  return;
+ }
+
+ let sm=Math.abs(e-s);
+ let tm=Math.abs(t-e);
+
+ if(!sm||!tm||(side==='long'&&(s>=e||t<=e))||(side==='short'&&(s<=e||t>=e))){
+  alert('Zkontroluj směr a ceny SL/TP');
+  return;
+ }
+
+ let lots=Math.floor((r/(sm*100000/rate))*100)/100;
+ let actual=sm*100000/rate*lots;
+ let profit=tm*100000/rate*lots;
+
+ document.getElementById('lots').textContent=lots.toFixed(2)+' lotu';
+ document.getElementById('sd').textContent=sm.toFixed(3);
+ document.getElementById('td').textContent=tm.toFixed(3);
+ document.getElementById('ar').textContent='$'+actual.toFixed(2);
+ document.getElementById('pr').textContent='$'+profit.toFixed(2);
+ document.getElementById('rr').textContent=(profit/Math.max(actual,0.0001)).toFixed(2)+' R';
+ document.getElementById('rem').textContent='$'+Math.max(0,200-actual).toFixed(2);
+}
+
+calculate();
+</script>
+</body>
+</html>
